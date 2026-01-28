@@ -1,0 +1,26 @@
+FROM python:3.10-slim
+
+WORKDIR /app
+
+# Встановлення системних залежностей
+RUN apt-get update && apt-get install -y \
+    gcc \
+    g++ \
+    && rm -rf /var/lib/apt/lists/*
+
+# Копіювання вимог
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Копіювання коду
+COPY military_rag_api.py .
+COPY military_rag_engine.py .
+COPY rada_parser_enhanced.py .
+
+# Створення користувача без привілеїв
+RUN useradd -m -u 1000 raguser && chown -R raguser:raguser /app
+USER raguser
+
+# Запуск додатку
+CMD ["python", "military_rag_api.py"]
+

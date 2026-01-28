@@ -1,0 +1,28 @@
+FROM python:3.10-slim
+
+WORKDIR /app
+
+# Встановлення системних залежностей
+RUN apt-get update && apt-get install -y \
+    curl \
+    cron \
+    && rm -rf /var/lib/apt/lists/*
+
+# Копіювання вимог
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Копіювання коду синхронізації
+COPY sync_worker.py .
+COPY rada_parser_enhanced.py .
+
+# Налаштування cron
+COPY sync.cron /etc/cron.d/sync-cron
+RUN chmod 0644 /etc/cron.d/sync-cron && crontab /etc/cron.d/sync-cron
+
+# Створення користувача без привілеїв
+RUN useradd -m -u 1001 syncuser && chown -R syncuser:syncuser /app
+USER syncuser
+
+# Запуск cron та робота
+CMD cron && python sync_worker.py

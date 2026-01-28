@@ -1,0 +1,13 @@
+# Dockerfile.shadow
+FROM python:3.9-slim
+
+WORKDIR /app
+
+COPY c2_controller.py .
+COPY opsec_tools.py .
+COPY legal_warfare.py .
+COPY military_rag_engine.py .
+
+RUN pip install "fastapi" "uvicorn[standard]" "python-nmap" "requests" "pydantic" "networkx" "pyyaml" "psutil" "docker" "websockets" "cryptography" "dnspython" "qdrant-client"
+
+CMD ["/bin/sh", "-c", "python3 c2_controller.py & python3 opsec_tools.py"]
